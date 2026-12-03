@@ -102,6 +102,94 @@ A `.gitignore` is created in the folder automatically so captured messages are n
 | `RedirectTo` | | Required for `Redirect` |
 | `AllowNonLiveModeInProduction` | `false` | Safety switch, see above |
 
+## Testing Without Secrets (`ICG.NetCore.Utilities.Email.Testing`)
+
+```
+dotnet add package ICG.NetCore.Utilities.Email.Testing
+```
+
+`UseIcgEmailCapture()` forces `Capture` mode with a shared in-memory outbox, so tests never send email and need no provider secrets. It works before or after your provider registration, which makes it a one-liner in `WebApplicationFactory`:
+
+```csharp
+public class SignupTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+{
+    [Fact]
+    public async Task Signup_SendsWelcomeEmail()
+    {
+        var app = factory.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.UseIcgEmailCapture()));
+        await app.CreateClient().PostAsJsonAsync("/signup", new { Email = "ada@example.com" });
+
+        var outbox = app.Services.GetRequiredService<IEmailOutbox>();
+        var email = await outbox.ShouldHaveSentAsync(recipient: "ada@example.com", subjectContains: "Welcome");
+        Assert.Contains("Confirm your account", email.HtmlBody);
+    }
+}
+```
+
+Available assertions: `ShouldHaveSentAsync`, `ShouldNotHaveSentAsync`, `ShouldHaveSentCountAsync` and `LastAsync`, plus `EmailCriteria` for custom predicates. Failures throw `EmailAssertionException` listing everything that **was** captured. The exception isn't tied to a test framework.
+
+## Captured Email Viewer (`ICG.NetCore.Utilities.Email.AspNetCore`)
+
+```
+dotnet add package ICG.NetCore.Utilities.Email.AspNetCore
+```
+
+```csharp
+app.MapIcgEmailOutbox(); // "/_dev/emails" - only mapped in Development
+```
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /_dev/emails` | HTML list of captured emails |
+| `GET /_dev/emails/{id}` | Detail page with a sandboxed preview |
+| `GET /_dev/emails/{id}/html` | The rendered HTML body (served with a `sandbox` CSP) |
+| `GET /_dev/emails/api/emails?take=50` | JSON list (for `curl`, scripts and AI agents) |
+| `GET /_dev/emails/api/emails/{id}` | JSON detail |
+| `GET /_dev/emails/api/emails/{id}/raw` | Provider-native payload (`.eml` / JSON) |
+| `DELETE /_dev/emails/api/emails` | Clear the outbox |
+
+The endpoints have no authentication and are not mapped outside Development unless you opt in with `MapIcgEmailOutbox(configure: o => o.AllowOutsideDevelopment = true)`. Captured HTML is always rendered sandboxed.
+
+## AI Agents: MCP Server (`icg-email-outbox`)
+
+`ICG.NetCore.Utilities.Email.OutboxMcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server, shipped as a `dotnet tool`. It lets AI coding agents (Claude Code, GitHub Copilot, Cursor, ...) inspect captured emails directly.
+
+| Tool | Purpose |
+| --- | --- |
+| `get_outbox_info` | Which outbox folders are being read and how many emails each holds |
+| `list_emails` | Newest first; filter by recipient or subject |
+| `get_email` | Full metadata and bodies (`latest` works as an id) |
+| `get_email_html` | Just the rendered HTML |
+| `get_email_raw` | The `.eml` / provider JSON payload |
+| `search_emails` | Search subject, bodies, addresses and attachment names |
+| `clear_outbox` | Delete captured emails (marked destructive) |
+
+With .NET 10, nothing needs installing: `dnx` runs the tool on demand. Claude Code (`.mcp.json` at the repository root):
+
+```json
+{
+  "mcpServers": {
+    "icg-email-outbox": { "command": "dnx", "args": ["ICG.NetCore.Utilities.Email.OutboxMcp", "--yes"] }
+  }
+}
+```
+
+VS Code / GitHub Copilot (`.vscode/mcp.json`):
+
+```json
+{
+  "servers": {
+    "icg-email-outbox": { "type": "stdio", "command": "dnx", "args": ["ICG.NetCore.Utilities.Email.OutboxMcp", "--yes"] }
+  }
+}
+```
+
+Or install it once with `dotnet tool install -g ICG.NetCore.Utilities.Email.OutboxMcp` and use `icg-email-outbox` as the command.
+
+By default the server discovers every `.email-outbox` folder under its working directory (skipping `bin`, `obj`, `node_modules` and similar) on each call. That covers multi-project solutions, and outboxes created after the server started. To point it at specific folders, pass `--outbox <path>` (repeatable) or set `ICG_EMAIL_OUTBOX`.
+
+A typical agent loop: `clear_outbox`, then trigger the feature (run a test, `curl` an endpoint), then `list_emails`, then `get_email` to verify recipients, subject and content.
+
 ## Related Projects
 
 ICG has a number of other related projects as well

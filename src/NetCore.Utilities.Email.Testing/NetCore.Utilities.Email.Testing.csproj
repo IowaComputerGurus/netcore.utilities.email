@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ICG.NetCore.Utilities.Email.Testing</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>ICG.NetCore.Utilities.Email.Testing</PackageId>
+    <Title>NetCore Utilities Email Testing</Title>
+    <Description>Test helpers for ICG.NetCore.Utilities.Email: force Capture mode with an in-memory outbox and assert on the emails your application would send, with no provider secrets.</Description>
+    <Copyright>Copyright 2021-2026, IowaComputerGurus All Rights Reserved</Copyright>
+    <PackageProjectUrl>https://github.com/IowaComputerGurus/netcore.utilities.email</PackageProjectUrl>
+    <PackageTags>aspnetcore;utility;email;testing;ai</PackageTags>
+    <RepositoryUrl>https://github.com/IowaComputerGurus/netcore.utilities.email</RepositoryUrl>
+    <Authors>MitchelSellers;IowaComputerGurus</Authors>
+    <Owners>IowaComputerGurus</Owners>
+    <PackageIcon>icgAppIcon.png</PackageIcon>
+    <IsPackable>True</IsPackable>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="icgAppIcon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NetCore.Utilities.Email\NetCore.Utilities.Email.csproj" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

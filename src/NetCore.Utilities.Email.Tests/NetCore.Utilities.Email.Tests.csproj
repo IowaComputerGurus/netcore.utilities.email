@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" />
     <PackageReference Include="Microsoft.Extensions.Configuration" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
@@ -25,6 +26,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\NetCore.Utilities.Email\NetCore.Utilities.Email.csproj" />
+    <ProjectReference Include="..\NetCore.Utilities.Email.Testing\NetCore.Utilities.Email.Testing.csproj" />
+    <ProjectReference Include="..\NetCore.Utilities.Email.AspNetCore\NetCore.Utilities.Email.AspNetCore.csproj" />
+    <ProjectReference Include="..\NetCore.Utilities.Email.OutboxMcp\NetCore.Utilities.Email.OutboxMcp.csproj" />
   </ItemGroup>
 
   <ItemGroup>

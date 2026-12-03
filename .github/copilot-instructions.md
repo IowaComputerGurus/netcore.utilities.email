@@ -85,6 +85,13 @@ dotnet format "NetCore Utilities Email.sln"
 4. Format: `dotnet format "NetCore Utilities Email.sln"`
 5. Final validation: `dotnet build "NetCore Utilities Email.sln" --configuration Release`
 
+### Additional Projects (Delivery Modes & AI Tooling)
+- **NetCore.Utilities.Email.Testing**: `UseIcgEmailCapture()` and outbox assertions for tests
+- **NetCore.Utilities.Email.AspNetCore**: `MapIcgEmailOutbox()` development-only captured email viewer
+- **NetCore.Utilities.Email.OutboxMcp**: `icg-email-outbox` MCP server, packaged as a dotnet tool
+- Package versions are centrally managed in `src/Directory.Packages.props`
+- See `AGENTS.md` for verifying emails without provider secrets
+
 ### Token Replacement System
 The library processes email templates with these tokens:
 - `[SUBJECT]` - Email subject line
