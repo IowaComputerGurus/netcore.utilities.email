@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.IowaComputerGurus/netcore.utilities.email",
+  "title": "ICG Email Outbox",
+  "description": "Inspect emails captured by ICG.NetCore.Utilities.Email in development, no provider secrets needed.",
+  "version": "0.0.0-dev",
+  "websiteUrl": "https://github.com/IowaComputerGurus/netcore.utilities.email",
+  "packages": [
+    {
+      "registryType": "nuget",
+      "registryBaseUrl": "https://api.nuget.org",
+      "identifier": "ICG.NetCore.Utilities.Email.OutboxMcp",
+      "version": "0.0.0-dev",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [],
+      "environmentVariables": [
+        {
+          "name": "ICG_EMAIL_OUTBOX",
+          "description": "Optional. Outbox folder(s) to read, separated by the platform path separator. Leave empty to discover every .email-outbox folder under the working directory.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/IowaComputerGurus/netcore.utilities.email",
+    "source": "github"
+  }
+}
