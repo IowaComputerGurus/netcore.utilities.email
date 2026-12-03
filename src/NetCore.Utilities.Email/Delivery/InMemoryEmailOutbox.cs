@@ -12,7 +12,7 @@ namespace ICG.NetCore.Utilities.Email;
 public class InMemoryEmailOutbox : IEmailOutbox
 {
     private readonly List<CapturedEmail> _messages = new();
-    private readonly object _lock = new();
+    private readonly Lock _lock = new();
     private readonly int _maxMessages;
 
     /// <summary>
