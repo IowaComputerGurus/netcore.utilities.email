@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ICG.NetCore.Utilities.Email.OutboxMcp</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <Nullable>disable</Nullable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>icg-email-outbox</ToolCommandName>
+    <PackageType>DotnetTool;McpServer</PackageType>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>ICG.NetCore.Utilities.Email.OutboxMcp</PackageId>
+    <Title>NetCore Utilities Email Outbox MCP Server</Title>
+    <Description>A Model Context Protocol (MCP) server, installed as the dotnet tool icg-email-outbox, that lets AI coding agents list, read, search and clear emails captured by ICG.NetCore.Utilities.Email - no provider secrets required.</Description>
+    <Copyright>Copyright 2021-2026, IowaComputerGurus All Rights Reserved</Copyright>
+    <PackageProjectUrl>https://github.com/IowaComputerGurus/netcore.utilities.email</PackageProjectUrl>
+    <PackageTags>aspnetcore;utility;email;ai;mcp;dotnet-tool</PackageTags>
+    <RepositoryUrl>https://github.com/IowaComputerGurus/netcore.utilities.email</RepositoryUrl>
+    <Authors>MitchelSellers;IowaComputerGurus</Authors>
+    <Owners>IowaComputerGurus</Owners>
+    <PackageIcon>icgAppIcon.png</PackageIcon>
+    <IsPackable>True</IsPackable>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="icgAppIcon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <ProjectReference Include="..\NetCore.Utilities.Email\NetCore.Utilities.Email.csproj" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>
