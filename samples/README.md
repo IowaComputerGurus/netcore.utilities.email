@@ -11,6 +11,8 @@ It uses the Resend provider, but the code is identical for SendGrid or SMTP. Onl
 | `EmailCaptureSample` | A `POST /signup` endpoint that sends a templated welcome email, plus the `/_dev/emails` viewer |
 | `EmailCaptureSample.Tests` | Integration tests using `UseIcgEmailCapture()` and `ShouldHaveSentAsync(...)` |
 
+Open `samples/EmailCaptureSample.sln` to work with both projects. It is separate from `src/NetCore Utilities Email.sln` on purpose: the sample consumes the **published** NuGet packages, exactly as an application would, so it isn't built by the library CI. Building it there would also need each release to be on NuGet before it could build.
+
 There is no API key anywhere. In Development, `appsettings.Development.json` sets `EmailDeliveryOptions:Mode` to `Capture`. Even without that setting, a missing `ResendServiceOptions:ResendApiKey` outside Production would capture automatically.
 
 ## Run it
@@ -38,7 +40,7 @@ You can see the "sent" email in three places:
 
 ```bash
 cd samples
-dotnet test EmailCaptureSample.Tests
+dotnet test EmailCaptureSample.sln
 ```
 
 The tests swap in an in-memory outbox and assert on the email the endpoint produced:
