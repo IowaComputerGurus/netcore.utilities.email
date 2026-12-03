@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -27,7 +26,6 @@ public class FileSystemEmailOutbox : IEmailOutbox
 {
     private const string MetadataExtension = ".json";
     private const string HtmlExtension = ".html";
-    private static readonly Regex SafeId = new("^[A-Za-z0-9_-]{1,64}$", RegexOptions.Compiled);
 
     /// <summary>
     ///     JSON serializer settings used for the metadata files
@@ -64,9 +62,8 @@ public class FileSystemEmailOutbox : IEmailOutbox
     /// <inheritdoc />
     public async Task SaveAsync(CapturedEmail email, CancellationToken cancellationToken = default)
     {
-        if (email == null)
-            throw new ArgumentNullException(nameof(email));
-        if (!SafeId.IsMatch(email.Id ?? string.Empty))
+        ArgumentNullException.ThrowIfNull(email);
+        if (!IsSafeId(email.Id))
             throw new ArgumentException("Captured email id may only contain letters, digits, '-' and '_'", nameof(email));
 
         await _writeLock.WaitAsync(cancellationToken);
@@ -112,7 +109,7 @@ public class FileSystemEmailOutbox : IEmailOutbox
     /// <inheritdoc />
     public async Task<CapturedEmail> GetAsync(string id, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrEmpty(id) || !SafeId.IsMatch(id) || !System.IO.Directory.Exists(Directory))
+        if (!IsSafeId(id) || !System.IO.Directory.Exists(Directory))
             return null;
 
         var file = System.IO.Directory.GetFiles(Directory, $"*_{id}{MetadataExtension}").FirstOrDefault();
@@ -141,11 +138,9 @@ public class FileSystemEmailOutbox : IEmailOutbox
         {
             if (!System.IO.Directory.Exists(Directory))
                 return;
-            foreach (var file in System.IO.Directory.GetFiles(Directory))
-            {
-                if (Path.GetFileName(file) != ".gitignore")
-                    File.Delete(file);
-            }
+            foreach (var file in System.IO.Directory.GetFiles(Directory)
+                         .Where(f => Path.GetFileName(f) != ".gitignore"))
+                File.Delete(file);
         }
         finally
         {
@@ -162,6 +157,12 @@ public class FileSystemEmailOutbox : IEmailOutbox
         "application/json" => ".payload.json",
         _ => ".raw.txt"
     };
+
+    /// <summary>
+    ///     Returns <c>true</c> when the id is 1-64 characters of letters, digits, '-' or '_' (safe to use in a file name)
+    /// </summary>
+    public static bool IsSafeId(string id) =>
+        !string.IsNullOrEmpty(id) && id.Length <= 64 && id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
 
     private IEnumerable<string> MetadataFiles()
     {

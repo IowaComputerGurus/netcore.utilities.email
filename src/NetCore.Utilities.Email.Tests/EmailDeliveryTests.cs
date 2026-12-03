@@ -163,8 +163,12 @@ public class EmailDeliveryStartupTests
     }
 }
 
-public class EmailOutboxTests : IDisposable
+public sealed class EmailOutboxTests : IDisposable
 {
+    private static readonly string[] ExpectedNewestFirst = { "Three", "Two" };
+    private static readonly string[] RedirectTo = { "a@x.com" };
+    private static readonly string[] RedirectCc = { "b@x.com" };
+
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "icg-outbox-tests", Guid.NewGuid().ToString("N"));
 
     public void Dispose()
@@ -227,7 +231,7 @@ public class EmailOutboxTests : IDisposable
         await outbox.SaveAsync(Sample("Three", start.AddSeconds(2)));
         var list = await outbox.ListAsync();
 
-        Assert.Equal(new[] { "Three", "Two" }, list.Select(m => m.Subject));
+        Assert.Equal(ExpectedNewestFirst, list.Select(m => m.Subject));
         Assert.Equal(7, Directory.GetFiles(_directory).Length); // 2 x (json, html, payload) + .gitignore
     }
 
@@ -267,6 +271,25 @@ public class EmailOutboxTests : IDisposable
         Assert.Empty(await outbox.ListAsync());
     }
 
+    [Theory]
+    [InlineData("abc-DEF_123", true)]
+    [InlineData("has space", false)]
+    [InlineData("dot.dot", false)]
+    public void IsSafeId_ShouldOnlyAllowFileNameSafeCharacters(string id, bool expected)
+    {
+        Assert.Equal(expected, FileSystemEmailOutbox.IsSafeId(id));
+    }
+
+    [Fact]
+    public async Task FileSystem_Save_ShouldRejectUnsafeId()
+    {
+        var outbox = new FileSystemEmailOutbox(_directory);
+        var email = Sample("Unsafe");
+        email.Id = "../escape";
+
+        await Assert.ThrowsAsync<ArgumentException>(() => outbox.SaveAsync(email));
+    }
+
     [Fact]
     public void Attachment_FromContent_ShouldComputeSizeAndHash()
     {
@@ -279,7 +302,7 @@ public class EmailOutboxTests : IDisposable
     [Fact]
     public void RedirectSubject_ShouldIncludeOriginalRecipients()
     {
-        var subject = EmailRedirectHelper.BuildRedirectedSubject("Hi", new[] { "a@x.com" }, new[] { "b@x.com" });
+        var subject = EmailRedirectHelper.BuildRedirectedSubject("Hi", RedirectTo, RedirectCc);
 
         Assert.Equal("[Redirected | To: a@x.com | Cc: b@x.com] Hi", subject);
     }
