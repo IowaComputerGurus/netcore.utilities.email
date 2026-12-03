@@ -57,10 +57,48 @@ await outbox.ShouldHaveSentAsync(new EmailCriteria
 });
 ```
 
-## Let an AI agent verify it
+## AI agent demo
 
-`EmailCaptureSample/.mcp.json` registers the `icg-email-outbox` MCP server for Claude Code. In VS Code, add the same server to `.vscode/mcp.json` (see the [main README](../README.md#ai-agents-mcp-server-icg-email-outbox)). Open the agent in `samples/EmailCaptureSample` and ask it something like:
+The sample is set up so an AI coding agent can build and verify email features with no Resend key:
 
-> Add a "password changed" email to the app, send one, and confirm the recipient, subject and body are right.
+| File | Used by |
+| --- | --- |
+| `EmailCaptureSample/.mcp.json` | Claude Code |
+| `EmailCaptureSample/.vscode/mcp.json` | VS Code / GitHub Copilot agent mode |
+| `EmailCaptureSample/AGENTS.md` (+ `CLAUDE.md`, which imports it) | Agent instructions: the run → trigger → verify loop, and the rules (never add a key) |
 
-The agent can run the app, call the endpoint, and then use `clear_outbox`, `list_emails` and `get_email latest` to check its own work. It never needs a Resend key.
+Both MCP configs start the `icg-email-outbox` server with `dnx` (.NET 10 SDK). Nothing to install.
+
+**Setup:** open `samples/EmailCaptureSample` as the folder or workspace (`claude` from that folder, or `code samples/EmailCaptureSample`) and approve the MCP server when prompted. In VS Code, check that `icg-email-outbox` is running under **MCP: List Servers** and that its tools are enabled in the agent's tool picker.
+
+### Demo 1: "What did we just send?" (1 minute)
+
+Send a sign-up from `EmailCaptureSample.http`, then ask:
+
+> What was the last email the app sent? Who was it to, and what did it say?
+
+The agent calls `get_email latest` and answers from the captured message, including the template and the ` (Development)` subject suffix. It doesn't need to open a browser or ask you for a key.
+
+### Demo 2: Build a feature end to end (5–10 minutes)
+
+> Add a `POST /password-reset` endpoint that emails a reset link to the given address. Add a test, then run the app, call the endpoint and confirm the email is right.
+
+A good run looks like this:
+1. The agent writes the endpoint and a `ShouldHaveSentAsync` test.
+2. It runs `dotnet test`.
+3. It starts the app, calls `clear_outbox`, then `curl`s the endpoint.
+4. It calls `get_email latest` and checks the recipient, subject and that the link is in the body.
+
+This is the loop that normally stops at "I can't verify the email without credentials".
+
+### Demo 3: Review and improve content (5 minutes)
+
+> Review the welcome email as a recipient would see it. Improve the copy and make the template more accessible, then send a new one and show me what changed.
+
+The agent reads the rendered HTML with `get_email_html`, edits `Templates/Default.html` and the body, sends again, and compares the two captured messages.
+
+### When the MCP server earns its place
+
+- **Interactive agent work:** building, debugging or reviewing anything that sends email, where the agent needs to see the real rendered result.
+- **Exploring an unfamiliar codebase:** "which actions send email, and what do they look like?"
+- **Not a replacement for tests.** In CI, assert with `ICG.NetCore.Utilities.Email.Testing` (as `EmailCaptureSample.Tests` does). The MCP server is for the agent's inner loop, not for gating builds.

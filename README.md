@@ -192,6 +192,14 @@ By default the server discovers every `.email-outbox` folder under its working d
 
 A typical agent loop: `clear_outbox`, then trigger the feature (run a test, `curl` an endpoint), then `list_emails`, then `get_email` to verify recipients, subject and content.
 
+### When and how to set it up
+
+- **Use it for the agent's inner loop.** Turn it on when an agent builds, debugs or reviews anything that sends email and needs to see the real rendered result. For CI, use `ICG.NetCore.Utilities.Email.Testing` assertions instead.
+- **Commit the config with the repository** (`.mcp.json`, `.vscode/mcp.json`) so every developer and agent gets it, and add an `AGENTS.md` line telling agents to verify email with it instead of asking for keys. The [sample](samples/README.md#ai-agent-demo) shows the full setup, plus demo prompts.
+- **Pin a version** (`ICG.NetCore.Utilities.Email.OutboxMcp@10.1.1`) if you want reproducible behavior. Unpinned, it uses the latest release.
+- **Scope:** it only reads `.email-outbox` folders on the local machine. It makes no network calls and holds no secrets. The one destructive tool, `clear_outbox`, is marked destructive, so MCP clients can ask for confirmation before running it.
+- **Where it runs:** launch the agent from the solution or app folder. The server discovers outboxes up to 5 levels below its working directory. For anything else, pass `--outbox <path>` or set `ICG_EMAIL_OUTBOX`.
+
 ## Sample
 
 [`samples/`](samples/README.md) contains a small ASP.NET Core app and its tests that walk through the whole loop: trigger an email, capture it, and verify it with the viewer, the test assertions or the MCP server. It runs with no provider secrets.

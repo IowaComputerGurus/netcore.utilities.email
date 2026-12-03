@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "icg-email-outbox": {
+      "type": "stdio",
+      "command": "dnx",
+      "args": ["ICG.NetCore.Utilities.Email.OutboxMcp", "--yes"]
+    }
+  }
+}
