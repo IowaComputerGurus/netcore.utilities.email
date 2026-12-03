@@ -27,5 +27,6 @@ Guidance for AI coding agents working **in this repository** and in applications
   - `NetCore.Utilities.Email.AspNetCore` – `MapIcgEmailOutbox` dev viewer
   - `NetCore.Utilities.Email.OutboxMcp` – the `icg-email-outbox` MCP server (dotnet tool)
   - `NetCore.Utilities.Email.Tests` – xUnit tests for all of the above
+- `samples/` – the `EmailCaptureSample` app and tests, referencing the published NuGet packages (not part of the solution or central package management)
 - Providers live in sibling repositories (`netcore.utilities.email.sendgrid`, `.resend`, `.smtp`). Each wraps its low-level sender in a `DeliveryMode*` class that calls `IEmailDeliveryModeResolver`.
 - Pull request descriptions start with `* fixes #<issue>` for each issue resolved.

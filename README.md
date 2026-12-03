@@ -192,6 +192,10 @@ By default the server discovers every `.email-outbox` folder under its working d
 
 A typical agent loop: `clear_outbox`, then trigger the feature (run a test, `curl` an endpoint), then `list_emails`, then `get_email` to verify recipients, subject and content.
 
+## Sample
+
+[`samples/`](samples/README.md) contains a small ASP.NET Core app and its tests that walk through the whole loop: trigger an email, capture it, and verify it with the viewer, the test assertions or the MCP server. It runs with no provider secrets.
+
 ## Related Projects
 
 ICG has a number of other related projects as well

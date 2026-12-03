@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "icg-email-outbox": {
+      "command": "dnx",
+      "args": ["ICG.NetCore.Utilities.Email.OutboxMcp", "--yes"]
+    }
+  }
+}
