@@ -54,4 +54,18 @@ public class SignupEmailTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         await outbox.ShouldNotHaveSentAsync();
     }
+
+    [Fact]
+    public async Task Signup_WithNoBody_ShouldExplainWhatToSend()
+    {
+        var client = _factory.CreateClient();
+        var outbox = _factory.Services.GetRequiredService<IEmailOutbox>();
+        await outbox.ClearAsync();
+
+        var response = await client.PostAsync("/signup", null);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("Send a JSON body", await response.Content.ReadAsStringAsync());
+        await outbox.ShouldNotHaveSentAsync();
+    }
 }

@@ -24,7 +24,7 @@ dotnet run -- --environment Development
 
 Capture only applies outside Production, so the sample needs the Development environment. A plain `dotnet run` (no launch profile) starts in Production. There, the viewer isn't mapped and the missing key is reported as an error instead of being silently captured, which is the production-safety rule working as designed.
 
-Then send a sign-up:
+Then send a sign-up. `EmailCaptureSample/EmailCaptureSample.http` has ready-made requests for Visual Studio, Rider or the VS Code REST Client. From a terminal:
 
 ```bash
 curl -X POST http://localhost:5080/signup -H "Content-Type: application/json" -d '{"name":"Ada","email":"ada@example.com"}'

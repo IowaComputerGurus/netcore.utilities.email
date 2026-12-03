@@ -13,12 +13,13 @@ app.MapIcgEmailOutbox();
 
 app.MapGet("/", () => Results.Redirect("/_dev/emails"));
 
-app.MapPost("/signup", async (SignupRequest request, IEmailService email) =>
+app.MapPost("/signup", async (SignupRequest? request, IEmailService email) =>
 {
-    if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Name))
+    //Nullable so a missing body gets a helpful message instead of a bare 400 from model binding
+    if (request == null || string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Name))
         return Results.ValidationProblem(new Dictionary<string, string[]>
         {
-            ["request"] = ["Name and Email are required."]
+            ["request"] = ["Send a JSON body with name and email, e.g. {\"name\":\"Ada\",\"email\":\"ada@example.com\"}."]
         });
 
     var body = $"<p>Hi {System.Net.WebUtility.HtmlEncode(request.Name)},</p>" +

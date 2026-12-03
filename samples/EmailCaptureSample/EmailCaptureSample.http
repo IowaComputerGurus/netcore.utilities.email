@@ -1,0 +1,26 @@
+# Run the app first:  dotnet run -- --environment Development
+@host = http://localhost:5080
+
+### Sign up: sends (captures) a welcome email
+POST {{host}}/signup
+Content-Type: application/json
+
+{
+  "name": "Ada",
+  "email": "ada@example.com"
+}
+
+### Missing data: 400 with a validation message, nothing is sent
+POST {{host}}/signup
+Content-Type: application/json
+
+{
+  "name": "Ada",
+  "email": ""
+}
+
+### List captured emails (newest first)
+GET {{host}}/_dev/emails/api/emails
+
+### Clear the outbox
+DELETE {{host}}/_dev/emails/api/emails
