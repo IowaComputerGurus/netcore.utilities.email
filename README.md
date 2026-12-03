@@ -186,6 +186,8 @@ VS Code / GitHub Copilot (`.vscode/mcp.json`):
 
 Or install it once with `dotnet tool install -g ICG.NetCore.Utilities.Email.OutboxMcp` and use `icg-email-outbox` as the command.
 
+The package also ships a `.mcp/server.json` manifest, so its NuGet.org page has an **MCP Server** tab with ready-to-copy client configuration.
+
 By default the server discovers every `.email-outbox` folder under its working directory (skipping `bin`, `obj`, `node_modules` and similar) on each call. That covers multi-project solutions, and outboxes created after the server started. To point it at specific folders, pass `--outbox <path>` (repeatable) or set `ICG_EMAIL_OUTBOX`.
 
 A typical agent loop: `clear_outbox`, then trigger the feature (run a test, `curl` an endpoint), then `list_emails`, then `get_email` to verify recipients, subject and content.

@@ -39,6 +39,22 @@
     <None Include="icgAppIcon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <!--
+    .mcp/server.json describes this MCP server to NuGet.org (the "MCP Server" tab and generated client config).
+    The source file carries a 0.0.0-dev placeholder; the packed copy is stamped with the package version so the
+    listing always points at the release it ships in.
+  -->
+  <Target Name="IcgStampMcpServerJson" BeforeTargets="_GetPackageFiles">
+    <PropertyGroup>
+      <_IcgMcpServerJsonOut>$(IntermediateOutputPath)mcp/server.json</_IcgMcpServerJsonOut>
+      <_IcgMcpServerJson>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/.mcp/server.json').Replace('0.0.0-dev', '$(PackageVersion)'))</_IcgMcpServerJson>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_IcgMcpServerJsonOut)" Lines="$([MSBuild]::Escape('$(_IcgMcpServerJson)'))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <None Include="$(_IcgMcpServerJsonOut)" Pack="true" PackagePath=".mcp/server.json" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <PackageReference Include="ModelContextProtocol" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
