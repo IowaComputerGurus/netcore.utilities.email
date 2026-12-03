@@ -25,7 +25,8 @@ public static class EmailOutboxEndpointRouteBuilderExtensions
     public const string DefaultPattern = "/_dev/emails";
 
     private const string CapturedHtmlPolicy =
-        "sandbox; default-src 'none'; img-src * data:; style-src 'unsafe-inline' *; font-src * data:";
+        "sandbox; default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; " +
+        "frame-ancestors 'self'; img-src https: data:; style-src 'unsafe-inline' https:; font-src https: data:";
 
     /// <summary>
     ///     Maps the captured email viewer. Does nothing outside Development unless

@@ -51,12 +51,18 @@ public class OutboxLocator
     public static OutboxLocator FromArguments(string[] args, string environmentValue, string workingDirectory)
     {
         var directories = new List<string>();
-        for (var i = 0; i < args.Length; i++)
+        var expectingValue = false;
+        foreach (var arg in args)
         {
-            if (args[i] == "--outbox" && i + 1 < args.Length)
-                directories.Add(args[++i]);
-            else if (args[i].StartsWith("--outbox=", StringComparison.Ordinal))
-                directories.Add(args[i]["--outbox=".Length..]);
+            if (expectingValue)
+            {
+                directories.Add(arg);
+                expectingValue = false;
+            }
+            else if (arg == "--outbox")
+                expectingValue = true;
+            else if (arg.StartsWith("--outbox=", StringComparison.Ordinal))
+                directories.Add(arg["--outbox=".Length..]);
         }
 
         if (!string.IsNullOrWhiteSpace(environmentValue))

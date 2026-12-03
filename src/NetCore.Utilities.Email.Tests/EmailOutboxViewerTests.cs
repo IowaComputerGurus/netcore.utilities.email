@@ -65,7 +65,10 @@ public class EmailOutboxViewerTests
         Assert.Contains("<iframe sandbox", detail);
 
         var html = await client.GetAsync($"/_dev/emails/{email.Id}/html");
-        Assert.StartsWith("sandbox", string.Join(";", html.Headers.GetValues("Content-Security-Policy")));
+        var policy = string.Join(";", html.Headers.GetValues("Content-Security-Policy"));
+        Assert.StartsWith("sandbox", policy);
+        Assert.Contains("script-src 'none'", policy);
+        Assert.DoesNotContain("*", policy);
         Assert.Contains("<p>Hi</p>", await html.Content.ReadAsStringAsync());
 
         Assert.Equal("{\"raw\":true}", await client.GetStringAsync($"/_dev/emails/api/emails/{email.Id}/raw"));
