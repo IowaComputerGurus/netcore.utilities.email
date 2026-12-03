@@ -17,8 +17,10 @@ There is no API key anywhere. In Development, `appsettings.Development.json` set
 
 ```bash
 cd samples/EmailCaptureSample
-dotnet run
+dotnet run -- --environment Development
 ```
+
+Capture only applies outside Production, so the sample needs the Development environment. A plain `dotnet run` (no launch profile) starts in Production. There, the viewer isn't mapped and the missing key is reported as an error instead of being silently captured, which is the production-safety rule working as designed.
 
 Then send a sign-up:
 
